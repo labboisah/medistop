@@ -144,7 +144,10 @@
         }
         .line {
             border-top: 1px solid #111827;
-            padding-top: 8px;
+            width: 220px;
+            margin: 0 auto 8px;
+        }
+        .signature-person {
             width: 220px;
             text-align: center;
         }
@@ -297,10 +300,11 @@
             @endif
 
             <div class="signature">
-                <div class="line">
+                <div class="signature-person">
                     @if($reporterSignatureDataUri)
                         <img src="{{ $reporterSignatureDataUri }}" alt="Radiologist signature" class="reporter-signature">
                     @endif
+                    <div class="line"></div>
                     {{ optional($result->reporter)->name ?? 'N/A' }}<br>
                     {{optional($result->reporter)->designation ?? 'N/A'}}<br>
                     {{ optional($result->completed_at)->format('d M Y h:i A') }} 
