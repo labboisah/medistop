@@ -124,7 +124,7 @@
                         @endif
 
                         <div>
-                            <label class="block text-sm font-medium mb-2">Send images to radiologist</label>
+                            <label class="block text-sm font-medium mb-2">Assign X-ray to radiologist</label>
                             <select name="radiologist_id" required class="w-full px-4 py-3 border rounded-xl">
                                 <option value="">Choose radiologist</option>
                                 @foreach($radiologists as $radiologist)
@@ -139,10 +139,22 @@
                             @error('radiologist_id')<p class="text-red-600 text-sm mt-2">{{ $message }}</p>@enderror
                         </div>
 
+                        <label class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                            <input type="checkbox" name="report_without_image_upload" value="1"
+                                   id="report_without_image_upload_{{ $item->id }}"
+                                   data-image-optional-toggle="images_{{ $item->id }}"
+                                   @checked(old('report_without_image_upload', $result?->report_without_image_upload))
+                                   class="mt-1 rounded border-amber-400 text-amber-700">
+                            <span>
+                                <span class="block font-semibold">Report without image upload</span>
+                                <span class="mt-1 block text-amber-800">Use this when the radiologist will review the X-ray physically. They can search for this bill and report the assigned study.</span>
+                            </span>
+                        </label>
+
                         <div>
                             <label class="block text-sm font-medium mb-2">Images, PDFs, or DICOM files</label>
-                            <input type="file" name="images[]" multiple required accept="image/*,application/pdf,.pdf,.dcm,.dicom,.zip" data-imaging-preview="imaging-preview-{{ $item->id }}" class="w-full px-4 py-3 border rounded-xl">
-                            <p class="text-xs text-gray-500 mt-2">Upload image files, PDFs, DICOM files, or DICOM ZIP archives (up to 500 MB per file).</p>
+                            <input type="file" name="images[]" id="images_{{ $item->id }}" multiple @unless(old('report_without_image_upload', $result?->report_without_image_upload)) required @endunless accept="image/*,application/pdf,.pdf,.dcm,.dicom,.zip" data-imaging-preview="imaging-preview-{{ $item->id }}" class="w-full px-4 py-3 border rounded-xl">
+                            <p class="text-xs text-gray-500 mt-2">Upload image files, PDFs, DICOM files, or DICOM ZIP archives (up to 500 MB per file), or leave empty when the option above is selected.</p>
                             <div id="imaging-preview-{{ $item->id }}" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3" style="display: none"></div>
                             @foreach($errors->getMessages() as $field => $messages)
                                 @if(str_starts_with($field, 'images.'))
@@ -319,6 +331,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             preview.style.display = input.files?.length ? 'grid' : 'none';
         });
+    });
+
+    document.querySelectorAll('[data-image-optional-toggle]').forEach((checkbox) => {
+        const imageInput = document.getElementById(checkbox.dataset.imageOptionalToggle);
+        const updateImageRequirement = () => {
+            if (imageInput) imageInput.required = !checkbox.checked;
+        };
+
+        updateImageRequirement();
+        checkbox.addEventListener('change', updateImageRequirement);
     });
 
     document.querySelectorAll('.template-select').forEach((input) => {

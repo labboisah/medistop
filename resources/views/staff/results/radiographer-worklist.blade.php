@@ -44,15 +44,20 @@
                     @php
                         $result = $item->result;
                         $hasImages = $result && $result->images->isNotEmpty();
+                        $reportWithoutImages = (bool) ($result?->report_without_image_upload ?? false);
                         $reassignmentDeadline = $result
                             ? ($result->performed_at ?? $result->created_at)?->copy()->addHours(24)
                             : null;
-                        $statusLabel = ! $hasImages
+                        $statusLabel = $reportWithoutImages && ! $result?->reported_at
+                            ? 'Assigned without image · Awaiting radiologist report'
+                            : (! $hasImages
                             ? 'Awaiting imaging upload'
-                            : ($result->reported_at ? 'Report ready to print' : 'X-ray uploaded · Awaiting radiologist report');
-                        $statusClass = ! $hasImages
+                            : ($result->reported_at ? 'Report ready to print' : 'X-ray uploaded · Awaiting radiologist report'));
+                        $statusClass = $reportWithoutImages && ! $result?->reported_at
+                            ? 'bg-blue-100 text-blue-800'
+                            : (! $hasImages
                             ? 'bg-amber-100 text-amber-800'
-                            : ($result->reported_at ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800');
+                            : ($result->reported_at ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'));
                     @endphp
                     <tr class="border-b align-top">
                         <td class="py-3 px-4">

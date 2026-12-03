@@ -98,10 +98,12 @@ class StaffResultController extends Controller
                     $query->whereDoesntHave('result')
                         ->orWhereHas('result', fn ($result) => $result
                             ->where('performed_by', $radiographerId)
+                            ->where('report_without_image_upload', false)
                             ->whereDoesntHave('images'));
                 }))
                 ->when($status === 'awaiting_report', fn ($query) => $query->whereHas('result', fn ($result) => $result
-                    ->where('performed_by', $radiographerId)->whereNull('reported_at')->whereHas('images')))
+                    ->where('performed_by', $radiographerId)->whereNull('reported_at')
+                    ->where(fn ($ready) => $ready->where('report_without_image_upload', true)->orWhereHas('images'))))
                 ->when($status === 'report_ready', fn ($query) => $query->whereHas('result', fn ($result) => $result
                     ->where('performed_by', $radiographerId)->whereNotNull('reported_at')))
                 ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search) {
@@ -320,6 +322,7 @@ class StaffResultController extends Controller
 
         $usesXrayWorkflow = $isXray && $staffType === 'radiographer';
         $isRadiologistXray = $isXray && $staffType === 'radiologist';
+        $reportWithoutImageUpload = $usesXrayWorkflow && $request->boolean('report_without_image_upload');
         $reportAction = $request->input('report_action');
         if ($isXray && ! $usesXrayWorkflow && $staffType !== 'radiologist') {
             abort(403, 'X-Ray results must be handled through the radiographer and assigned radiologist workflow.');
@@ -334,7 +337,10 @@ class StaffResultController extends Controller
             'save_template' => 'nullable|boolean',
             'template_name' => 'required_if:save_template,1|nullable|string|max:255',
             'radiologist_id' => $usesXrayWorkflow ? 'required|integer|exists:users,id' : 'prohibited',
-            'images' => $usesXrayWorkflow ? 'required|array|min:1' : 'prohibited',
+            'report_without_image_upload' => $usesXrayWorkflow ? 'nullable|boolean' : 'prohibited',
+            'images' => $usesXrayWorkflow
+                ? ($reportWithoutImageUpload ? 'nullable|array|min:1' : 'required|array|min:1')
+                : 'prohibited',
             'images.*' => $usesXrayWorkflow ? [
                 'file',
                 'max:512000',
@@ -392,12 +398,13 @@ class StaffResultController extends Controller
                     'performed_by' => auth()->id(),
                     'performed_at' => $existingResult?->performed_at ?? now(),
                     'radiologist_id' => $radiologist->id,
+                    'report_without_image_upload' => $reportWithoutImageUpload,
                     'findings' => $existingResult?->findings ?? '',
                     'status' => 'pending_report',
                 ]
             );
 
-            foreach ($request->file('images', []) as $image) {
+            foreach ($request->file('images', []) ?? [] as $image) {
                 $path = $image->store("radiology-images/{$result->id}", 'local');
 
                 BillResultImage::create([

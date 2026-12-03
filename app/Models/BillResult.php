@@ -13,6 +13,7 @@ class BillResult extends Model
         'performed_by',
         'reported_by',
         'radiologist_id',
+        'report_without_image_upload',
         'performed_at',
         'reported_at',
         'clinical_note',
@@ -28,6 +29,7 @@ class BillResult extends Model
         'performed_at' => 'datetime',
         'reported_at' => 'datetime',
         'print_count' => 'integer',
+        'report_without_image_upload' => 'boolean',
     ];
 
     public function bill()
