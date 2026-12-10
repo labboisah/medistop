@@ -151,7 +151,7 @@ class AdminStaffReportController extends Controller
             fputcsv($file, ['Staff Performance Audit']);
             fputcsv($file, ['From', $from, 'To', $to]);
             fputcsv($file, []);
-            fputcsv($file, ['Date', 'User', 'Bills', 'Gross', 'Discount', 'Net Revenue', 'Payments Collected', 'Radiologist Share', 'Radiographer Share', 'Expenses', 'Staff Commission Settled', 'Total Expenditure', 'Profit']);
+            fputcsv($file, ['Date', 'User', 'Bills', 'Gross', 'Discount', 'Net Revenue', 'Payments Collected', 'Radiologist Share', 'Radiographer Share', 'Expenses', 'Staff Claims (tracked separately)', 'Total Expenditure', 'Profit']);
 
             foreach ($audit['rows'] as $row) {
                 fputcsv($file, [
@@ -435,7 +435,10 @@ class AdminStaffReportController extends Controller
                 $radiographerShare = (float) ($share->radiographer_share ?? 0);
                 $expensesAmount = (float) ($expense->expenses ?? 0);
                 $staffClaimsAmount = (float) ($staffClaim->staff_claims ?? 0);
-                $totalExpenditure = $expensesAmount + $staffClaimsAmount + $radiologistShare + $radiographerShare;
+                // Staff claims are settlements of the radiologist share already
+                // represented above. Track them, but do not count them again as
+                // a separate business expense.
+                $totalExpenditure = $expensesAmount + $radiologistShare + $radiographerShare;
                 $net = (float) ($bill->net ?? 0);
 
                 $rows->push([
@@ -532,7 +535,6 @@ class AdminStaffReportController extends Controller
             $summary = $userSummary->get($salaryUserId);
             $summary['salary_amount'] = $salaryAmount;
             $summary['total_expenditure'] = $summary['expenses']
-                + $summary['staff_claims']
                 + $summary['radiologist_share']
                 + $summary['radiographer_share']
                 + $salaryAmount;

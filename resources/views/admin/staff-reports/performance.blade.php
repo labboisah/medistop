@@ -93,7 +93,7 @@
     </div>
 
     <div class="bg-white p-4 rounded-xl shadow">
-        <p class="text-sm text-gray-500">Staff Commission Settled</p>
+        <p class="text-sm text-gray-500">Staff Claims (tracked separately)</p>
         <p class="text-base xl:text-lg font-bold text-orange-600 mt-2">NGN {{ number_format($totalStaffClaims, 2) }}</p>
     </div>
 
@@ -136,7 +136,7 @@
                 <th class="py-3 px-4 text-right">Salary</th>
                 <th class="py-3 px-4 text-right">After Expenditure</th>
                 <th class="py-3 px-4 text-right">Expenses</th>
-                <th class="py-3 px-4 text-right">Staff Claims</th>
+                <th class="py-3 px-4 text-right">Staff Claims (not additional expense)</th>
                 <th class="py-3 px-4 text-right">Total Expenditure</th>
                 <th class="py-3 px-4 text-right">Profit</th>
             </tr>
@@ -184,7 +184,7 @@
                 <th class="py-3 px-4 text-right">Radiologist Share</th>
                 <th class="py-3 px-4 text-right">Radiographer Share</th>
                 <th class="py-3 px-4 text-right">Expenses</th>
-                <th class="py-3 px-4 text-right">Staff Claims</th>
+                <th class="py-3 px-4 text-right">Staff Claims (not additional expense)</th>
                 <th class="py-3 px-4 text-right">Total Expenditure</th>
                 <th class="py-3 px-4 text-right">Profit</th>
             </tr>

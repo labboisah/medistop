@@ -71,8 +71,8 @@ class Summary implements FromArray, WithEvents, WithDrawings
 
         $totalExpense = $expenses->sum('amount');
         $salaryAmount = $this->salaryAmountForRange();
-        $totalOutflow = $totalExpense + $salaryAmount + $refundsTotal;
-        $profit = $annexShare - $totalOutflow;
+        $totalOutflow = $totalExpense + $salaryAmount + $radiologistShare + $radiographerShare;
+        $profit = $net - $totalOutflow;
 
         return [
             ['ANNEX SYSTEM FINANCIAL REPORT'],

@@ -133,8 +133,8 @@ class ReportController extends Controller
 
         $totalExpense = $expenses->sum('amount');
         $salaryAmount = $this->salaryAmountForRange($from, $to, $this->isAdmin(), $selectedUserId);
-        $totalOutflow = $totalExpense + $salaryAmount + $refundsTotal;
-        $profit = $annexShare - $totalOutflow;
+        $totalOutflow = $totalExpense + $salaryAmount + $radiologistShare + $radiographerShare;
+        $profit = $net - $totalOutflow;
 
         // Per-user breakdown for the current query range
         $userBreakdown = null;
@@ -226,7 +226,7 @@ class ReportController extends Controller
             }
 
             foreach ($userAggregated as &$entry) {
-                $entry['profit'] = $entry['annex_share'] - ($entry['expenses'] + $entry['salary_amount']);
+                $entry['profit'] = $entry['net'] - ($entry['expenses'] + $entry['salary_amount'] + $entry['radiologist_share'] + $entry['radiographer_share']);
             }
 
             $userBreakdown = collect($userAggregated)->values();
@@ -323,8 +323,8 @@ class ReportController extends Controller
             $totalExpense = $expenses->sum('amount');
             $includeSalary = auth()->check() && auth()->user()->role === 'admin';
             $salaryAmount = $this->salaryAmountForRange($from, $to, $includeSalary);
-            $totalOutflow = $totalExpense + $salaryAmount + $refundsTotal;
-            $profit = $annexShare - $totalOutflow;
+            $totalOutflow = $totalExpense + $salaryAmount + $radiologistShare + $radiographerShare;
+            $profit = $net - $totalOutflow;
 
             fputcsv($file, [$gross, $discount, $refundsTotal, $net, $annexShare, $radiologistShare, $radiographerShare, $totalExpense, $salaryAmount, $totalOutflow, $profit]);
 
@@ -394,8 +394,8 @@ class ReportController extends Controller
 
         $totalExpense = $expenses->sum('amount');
         $salaryAmount = $this->salaryAmountForRange($from, $to, $this->isAdmin());
-        $totalOutflow = $totalExpense + $salaryAmount + $refundsTotal;
-        $profit = $annexShare - $totalOutflow;
+        $totalOutflow = $totalExpense + $salaryAmount + $radiologistShare + $radiographerShare;
+        $profit = $net - $totalOutflow;
 
         $reportId = 'ANNEX-' . now()->format('YmdHis');
         $reporterName = auth()->user()->name;
