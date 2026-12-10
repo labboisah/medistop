@@ -327,7 +327,6 @@ class StaffResultController extends Controller
         if ($isXray && ! $usesXrayWorkflow && $staffType !== 'radiologist') {
             abort(403, 'X-Ray results must be handled through the radiographer and assigned radiologist workflow.');
         }
-
         $validated = $request->validate([
             'bill_item_id' => 'required|integer|exists:bill_items,id',
             'clinical_note' => 'nullable|string',
@@ -424,14 +423,6 @@ class StaffResultController extends Controller
 
         if ($isXray && $staffType === 'radiologist' && (int) ($existingResult?->radiologist_id ?? 0) !== (int) auth()->id()) {
             abort(403, 'This investigation is not assigned to your account.');
-        }
-
-        if ($isRadiologistXray && $existingResult?->reported_at && (int) ($existingResult->print_count ?? 0) > 0) {
-            abort(403, 'This report has already been printed and can no longer be edited.');
-        }
-
-        if ($isRadiologistXray && $existingResult?->reported_at && $validated['report_action'] !== 'release') {
-            abort(403, 'An already released report must remain released when it is edited.');
         }
 
         if ($isXray && $existingResult?->radiologist_id && $staffType !== 'radiologist') {

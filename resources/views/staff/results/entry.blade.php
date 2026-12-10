@@ -168,13 +168,13 @@
                         </button>
                     </form>
                 @endif
-            @elseif($isRadiologistXray && $result?->reported_at && (! request()->boolean('edit') || (int) ($result->print_count ?? 0) > 0))
+            @elseif($isRadiologistXray && $result?->reported_at && (! request()->boolean('edit') || (int) ($result->radiologist_id ?? 0) !== (int) auth()->id()))
                 <div class="mb-4 rounded-xl bg-green-50 p-4 text-sm text-green-800">
                     <p class="font-semibold">Report released {{ $result->reported_at->format('d M Y h:i A') }}.</p>
                     <p class="mt-1">Print count: {{ $result->print_count ?? 0 }}</p>
                 </div>
                 <a href="{{ route('staff.results.print', $result) }}" class="inline-block rounded-xl bg-primary px-6 py-3 text-white">View and print released report</a>
-                @if((int) ($result->print_count ?? 0) === 0)
+                @if((int) ($result->radiologist_id ?? 0) === (int) auth()->id())
                     <a href="{{ route('staff.results.entry', ['bill' => $bill, 'edit' => 1]) }}" class="ml-2 inline-block rounded-xl bg-amber-600 px-6 py-3 text-white">Edit Report</a>
                 @endif
             @elseif($lockedByOtherReporter)
@@ -186,7 +186,7 @@
                     @csrf
                     <input type="hidden" name="bill_item_id" value="{{ $item->id }}">
 
-                    @if($isRadiologistXray && $result?->reported_at && request()->boolean('edit') && (int) ($result->print_count ?? 0) === 0)
+                    @if($isRadiologistXray && $result?->reported_at && request()->boolean('edit') && (int) ($result->radiologist_id ?? 0) === (int) auth()->id())
                         <div class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
                             Editing a released report. Changes will be saved to the released report.
                             <a href="{{ route('staff.results.entry', $bill) }}" class="ml-2 font-semibold underline">Cancel editing</a>
@@ -241,7 +241,7 @@
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                        @if($isRadiologistXray && ! ($result?->reported_at && request()->boolean('edit')))
+                        @if($isRadiologistXray)
                             <button type="submit" name="report_action" value="draft" class="rounded-xl bg-gray-600 px-6 py-3 text-white hover:bg-gray-700">Save as Draft</button>
                         @endif
                         @if($isRadiologistXray)

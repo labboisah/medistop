@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 8.4.3, for Win64 (x86_64)
 --
--- Host: 127.0.0.1    Database: medistop
+-- Host: 127.0.0.1    Database: annex_db
 -- ------------------------------------------------------
 -- Server version	8.4.3
 
@@ -16,7 +16,7 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Current Database: `medistop`
+-- Current Database: `annex_db`
 --
 
 CREATE DATABASE /*!32312 IF NOT EXISTS*/ `medistop` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
